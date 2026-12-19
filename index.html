@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="km" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ពិនិត្យរទេះសង្គ្រោះ និងឈុតថ្នាំពណ៌ | Crash Cart QR Check</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'media',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Khmer"', 'Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    .kh-en { display: block; font-size: 0.72rem; font-weight: 500; opacity: 0.72; margin-top: 0.1rem; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased">
+  <div class="max-w-xl mx-auto px-4 py-6 space-y-5">
+    <!-- Header -->
+    <header class="flex items-start justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
+      <div>
+        <div class="inline-flex items-center gap-2 rounded-full bg-sky-100 dark:bg-sky-950 px-3 py-1 text-xs font-semibold text-sky-800 dark:text-sky-200 mb-2">
+          <span>RAD-PS-CART-001-v1.0</span>
+          <span id="cartBadge">• CART-CT-01</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight">
+          ពិនិត្យរទេះសង្គ្រោះ និងឈុតថ្នាំពណ៌
+          <span class="block text-sm font-medium text-slate-500 dark:text-slate-400">Crash Cart &amp; Contrast Reaction Kit QR Check</span>
+        </h1>
+        <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">
+          ពិនិត្យតាមវេនដោយប្រើ ១ ប៉ះ • Exception-based shift check.
+        </p>
+      </div>
+      <button type="button" id="exportCsvBtn" class="shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-900">
+        ទាញ CSV <span class="block text-[10px] opacity-70">Export</span>
+      </button>
+    </header>
+
+    <!-- Form -->
+    <form id="cartForm" class="space-y-4">
+      <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="cartId" class="block text-xs font-semibold mb-1">
+              លេខកូដរទេះ / ឈុត <span class="opacity-70">/ Cart ID</span>
+            </label>
+            <input type="text" id="cartId" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2.5 text-sm font-semibold" />
+          </div>
+          <div>
+            <label for="shiftSelect" class="block text-xs font-semibold mb-1">
+              វេនធ្វើការ <span class="opacity-70">/ Shift</span>
+            </label>
+            <select id="shiftSelect" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2.5 text-sm">
+              <option value="Morning">ព្រឹក • Morning</option>
+              <option value="Evening">ល្ងាច • Evening</option>
+              <option value="Night">យប់ • Night</option>
+            </select>
+          </div>
+          <div>
+            <label for="verifierPin" class="block text-xs font-semibold mb-1">
+              PIN អ្នកពិនិត្យ <span class="text-rose-600">*</span> <span class="opacity-70">/ Verifier</span>
+            </label>
+            <input type="text" id="verifierPin" required placeholder="RN-02" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2.5 text-sm" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Checks -->
+      <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <h2 class="text-sm font-bold">
+            ចំណុចពិនិត្យប្រចាំវេន <span class="text-xs font-normal text-slate-500">/ Shift Checks</span>
+          </h2>
+          <button type="button" id="allNormalBtn" class="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5">
+            ធម្មតាទាំងអស់ • All Normal
+          </button>
+        </div>
+
+        <div id="checksList" class="space-y-2"></div>
+
+        <!-- Earliest Expiry Date (dd/mm/yyyy) -->
+        <div class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
+          <label for="expiryDate" class="block text-xs font-semibold">
+            ថ្ងៃផុតកំណត់ជិតបំផុត (dd/mm/yyyy) <span class="opacity-70">/ Earliest Drug/Kit Expiry</span>
+          </label>
+          <input
+            type="text"
+            id="expiryDate"
+            inputmode="numeric"
+            placeholder="dd/mm/yyyy (ឧ. 15/06/2027)"
+            pattern="\d{2}/\d{2}/\d{4}"
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-sm"
+          />
+          <p id="expiryHint" class="text-[11px] text-slate-500">
+            ព្រមានស្វ័យប្រវត្តិ៖ តិចជាង ៣០ ថ្ងៃ (AMBER) • ផុតកំណត់ (RED)
+          </p>
+        </div>
+
+        <!-- Exception Details + Photo -->
+        <div id="failBox" class="hidden rounded-xl border-2 border-rose-500 bg-rose-50 dark:bg-rose-950/60 p-3.5 space-y-2.5">
+          <div class="text-xs font-bold text-rose-700 dark:text-rose-300">
+            រកឃើញបញ្ហា — ត្រូវការរូបថត និងកំណត់ចំណាំ • Issue Detected (Photo + Note)
+          </div>
+          <input type="text" id="failNote" placeholder="ពិពណ៌នាបញ្ហា • Describe seal/drug/O2 issue" class="w-full rounded-lg border border-rose-300 dark:border-rose-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs" />
+          <input type="file" id="failPhoto" accept="image/*" capture="environment" class="block w-full text-xs" />
+        </div>
+      </section>
+
+      <button type="submit" class="w-full rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold py-4 px-5 text-base shadow-sm transition">
+        កត់ត្រាការពិនិត្យ (១ ប៉ះ) <span class="block text-xs font-medium opacity-90">Submit Shift Check</span>
+      </button>
+    </form>
+
+    <!-- Status Banner -->
+    <div id="statusBanner" class="hidden rounded-xl px-4 py-3 text-xs font-semibold"></div>
+
+    <!-- History -->
+    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-bold">កំណត់ត្រាពិនិត្យ <span class="text-xs font-normal text-slate-500">/ Check Log</span></h3>
+        <button type="button" id="clearBtn" class="text-xs text-rose-600 hover:underline">លុប / Clear</button>
+      </div>
+      <div id="logList" class="space-y-2 text-xs"></div>
+    </section>
+  </div>
+
+  <script>
+    const ITEMS = [
+      { id: 'seal', kh: 'ត្រារទេះ / ឈុតនៅគ្រប់លក្ខណៈ', en: 'Tamper-Evident Seal Intact' },
+      { id: 'o2', kh: 'អុកស៊ីហ្សែន និងម៉ាសបឺម (Ambu)', en: 'Oxygen Supply & Bag-Valve-Mask OK' },
+      { id: 'suction', kh: 'ម៉ាស៊ីនបូមស្លេស (Suction) ដំណើរការ', en: 'Suction Unit Functional' },
+      { id: 'epi', kh: 'ថ្នាំ Adrenaline / Antihistamine គ្រប់', en: 'Epinephrine & Reaction Kit Ready' }
+    ];
+
+    const STORAGE_KEY = 'rad_crash_cart_logs_v1';
+    const params = new URLSearchParams(location.search);
+    const initialCart = params.get('cart') || params.get('kit') || 'CART-CT-01';
+    document.getElementById('cartId').value = initialCart;
+    document.getElementById('cartBadge').textContent = `• ${initialCart}`;
+
+    const checksList = document.getElementById('checksList');
+    ITEMS.forEach((it, idx) => {
+      const row = document.createElement('div');
+      row.className = 'flex items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-slate-800 px-3 py-2.5';
+      row.innerHTML = `
+        <div class="text-xs sm:text-sm font-semibold leading-snug">
+          <span class="text-slate-400 mr-1">${idx + 1}.</span>${it.kh}
+          <span class="kh-en">${it.en}</span>
+        </div>
+        <div class="flex shrink-0 gap-1.5">
+          <label class="cursor-pointer">
+            <input type="radio" name="${it.id}" value="PASS" required class="peer sr-only" />
+            <span class="inline-flex h-9 w-12 items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-bold peer-checked:bg-emerald-600 peer-checked:border-emerald-600 peer-checked:text-white">PASS</span>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="${it.id}" value="FAIL" required class="peer sr-only" />
+            <span class="inline-flex h-9 w-12 items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-bold peer-checked:bg-rose-600 peer-checked:border-rose-600 peer-checked:text-white">FAIL</span>
+          </label>
+        </div>
+      `;
+      checksList.appendChild(row);
+    });
+
+    // Auto-format dd/mm/yyyy
+    const expiryInput = document.getElementById('expiryDate');
+    expiryInput.addEventListener('input', () => {
+      const digits = expiryInput.value.replace(/\D/g, '').slice(0, 8);
+      let out = digits;
+      if (digits.length > 4) out = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+      else if (digits.length > 2) out = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+      expiryInput.value = out;
+      evaluateSeverity();
+    });
+
+    function parseMetricDate(str) {
+      const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(str.trim());
+      if (!m) return null;
+      const day = Number(m[1]), month = Number(m[2]) - 1, year = Number(m[3]);
+      const d = new Date(year, month, day);
+      return d.getFullYear() === year && d.getMonth() === month && d.getDate() === day ? d : null;
+    }
+
+    function evaluateSeverity() {
+      const anyFail = ITEMS.some((it) => document.querySelector(`input[name="${it.id}"]:checked`)?.value === 'FAIL');
+      const expDate = parseMetricDate(expiryInput.value);
+      const hint = document.getElementById('expiryHint');
+      let expTier = 'GREEN';
+
+      if (expDate) {
+        const diffDays = Math.ceil((expDate - new Date()) / (1000 * 60 * 60 * 24));
+        if (diffDays < 0) {
+          expTier = 'RED';
+          hint.textContent = `ផុតកំណត់ហើយ (${Math.abs(diffDays)} ថ្ងៃ) • EXPIRED`;
+          hint.className = 'text-[11px] font-bold text-rose-600';
+        } else if (diffDays <= 30) {
+          expTier = 'AMBER';
+          hint.textContent = `ជិតផុតកំណត់ក្នុង ${diffDays} ថ្ងៃ • Expiring within 30 days`;
+          hint.className = 'text-[11px] font-bold text-amber-600';
+        } else {
+          hint.textContent = `នៅសុពលភាព ${diffDays} ថ្ងៃ • Valid (${diffDays} days left)`;
+          hint.className = 'text-[11px] text-emerald-600';
+        }
+      } else {
+        hint.textContent = 'ព្រមានស្វ័យប្រវត្តិ៖ តិចជាង ៣០ ថ្ងៃ (AMBER) • ផុតកំណត់ (RED)';
+        hint.className = 'text-[11px] text-slate-500';
+      }
+
+      const showFailBox = anyFail || expTier === 'RED';
+      document.getElementById('failBox').classList.toggle('hidden', !showFailBox);
+      document.getElementById('failNote').required = anyFail;
+
+      if (anyFail || expTier === 'RED') return 'RED';
+      if (expTier === 'AMBER') return 'AMBER';
+      return 'GREEN';
+    }
+
+    checksList.addEventListener('change', evaluateSeverity);
+
+    document.getElementById('allNormalBtn').addEventListener('click', () => {
+      ITEMS.forEach((it) => {
+        const el = document.querySelector(`input[name="${it.id}"][value="PASS"]`);
+        if (el) el.checked = true;
+      });
+      evaluateSeverity();
+    });
+
+    function nowMetric() {
+      const d = new Date();
+      const p = (n) => String(n).padStart(2, '0');
+      return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+
+    function loadLogs() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
+    }
+
+    function renderLogs() {
+      const logs = loadLogs();
+      const el = document.getElementById('logList');
+      if (!logs.length) {
+        el.innerHTML = '<p class="text-slate-500">មិនទាន់មានកំណត់ត្រា • No entries yet.</p>';
+        return;
+      }
+      el.innerHTML = logs.slice(0, 20).map((r) => `
+        <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-slate-800 px-3 py-2">
+          <div>
+            <span class="font-bold">${r.cartId}</span>
+            <span class="text-slate-500 ml-1">${r.shift} • ${r.ts}</span>
+            <span class="block text-[11px] text-slate-500">${r.verifier}${r.expiry ? ` • Exp: ${r.expiry}` : ''}${r.note ? ` • ${r.note}` : ''}</span>
+          </div>
+          <span class="px-2 py-0.5 rounded-full font-bold ${
+            r.tier === 'RED' ? 'bg-rose-100 text-rose-700' : r.tier === 'AMBER' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700'
+          }">${r.tier}</span>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('cartForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const tier = evaluateSeverity();
+      const photoFile = document.getElementById('failPhoto').files[0];
+
+      const entry = {
+        docCode: 'RAD-PS-CART-001-v1.0',
+        ts: nowMetric(),
+        cartId: document.getElementById('cartId').value.trim(),
+        shift: document.getElementById('shiftSelect').value,
+        verifier: document.getElementById('verifierPin').value.trim(),
+        expiry: expiryInput.value.trim(),
+        note: document.getElementById('failNote').value.trim(),
+        photoName: photoFile ? photoFile.name : '',
+        tier
+      };
+
+      const logs = loadLogs();
+      logs.unshift(entry);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+      renderLogs();
+
+      const banner = document.getElementById('statusBanner');
+      banner.classList.remove('hidden');
+      banner.className = `rounded-xl px-4 py-3 text-xs font-semibold ${
+        tier === 'RED'
+          ? 'bg-rose-100 text-rose-900 dark:bg-rose-950 dark:text-rose-200'
+          : tier === 'AMBER'
+          ? 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200'
+          : 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200'
+      }`;
+      banner.textContent = `បានកត់ត្រា (${entry.tier}) • Logged ${entry.cartId} at ${entry.ts}`;
+
+      document.getElementById('failNote').value = '';
+      document.getElementById('failPhoto').value = '';
+      document.getElementById('cartBadge').textContent = `• ${entry.cartId}`;
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const logs = loadLogs();
+      if (!logs.length) return;
+      const cols = ['docCode', 'ts', 'cartId', 'shift', 'verifier', 'expiry', 'tier', 'note', 'photoName'];
+      const csv = [cols.join(','), ...logs.map((r) => cols.map((c) => `"${String(r[c] || '').replace(/"/g, '""')}"`).join(','))].join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = `crash_cart_logs_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      renderLogs();
+    });
+
+    renderLogs();
+  </script>
+</body>
+</html>
